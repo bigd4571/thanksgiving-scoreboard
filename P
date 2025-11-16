@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Thanksgiving Family Games – Live Scoreboard & Prize</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #faf6ef;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #d9792b;
+      color: white;
+      padding: 16px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    header .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    main {
+      max-width: 1100px;
+      margin: 16px auto 32px;
+      padding: 0 12px;
+    }
+    section {
+      background: white;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+    h3 {
+      margin-top: 0;
+      font-size: 1rem;
+    }
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-toggle button {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      background: #eee;
+      color: #333;
+    }
+    .mode-toggle button.active {
+      background: #d9792b;
+      color: white;
+      font-weight: bold;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #aa5500;
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #f6e4c8;
+    }
+    input.score-input {
+      width: 60px;
+      padding: 3px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .btn-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #d9792b;
+      color: white;
+      font-size: 0.85rem;
+    }
+    button.secondary {
+      background: #777;
+    }
+    button.small {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+    }
+    .scoreboard-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .team-card {
+      flex: 1 1 220px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff7ea;
+      border: 1px solid #f0d4a5;
+      font-size: 0.9rem;
+    }
+    .team-card h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+    }
+    .team-rank {
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #b35412;
+    }
+    .prize-box {
+      margin-top: 8px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #e9f8e6;
+      border: 1px solid #9bcf8b;
+      font-size: 0.9rem;
+    }
+    .prize-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #27632a;
+    }
+    .pill {
+      display: inline-block;
+      background: #f3e2c8;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      margin: 2px 4px 2px 0;
+    }
+    .readonly-overlay {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+    @media (max-width: 720px) {
+      header h1 {
+        font-size: 1.1rem;
+      }
+      th, td {
+        font-size: 0.8rem;
+        padding: 4px;
+      }
+      input.score-input {
+        width: 48px;
+        font-size: 0.8rem;
+      }
+      .team-card {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Thanksgiving Family Games</h1>
+  <div class="subtitle">Live Scoreboard • Rankings • $100 Prize Split</div>
+</header>
+
+<main>
+  <!-- MODE TOGGLE -->
+  <section>
+    <h2>View Mode</h2>
+    <div class="mode-toggle">
+      <span>Current mode:</span>
+      <button id="audienceBtn" class="active" type="button" onclick="setMode('audience')">Audience View (read-only)</button>
+      <button id="judgeBtn" type="button" onclick="setMode('judge')">Judge View (edit scores)</button>
+    </div>
+    <p class="note">
+      Audience View is safe to open on any iPhone or Android without changing scores.
+      Judge View is for you to enter or update scores.
+    </p>
+  </section>
+
+  <!-- SCORES TABLE -->
+  <section id="scoresSection">
+    <h2>Scores by Event</h2>
+    <p class="note">
+      Each event’s points are per team. You can use your own scoring, or click
+      “Auto 4–3–2–1 for Event” after an event finishes.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Team 1 – Jeremy</th>
+          <th>Team 2 – Joan</th>
+          <th>Team 3 – Alexis</th>
+          <th>Team 4 – Alvin</th>
+          <th>Quick Scoring</th>
+        </tr>
+      </thead>
+      <tbody id="score-table-body">
+        <!-- rows injected via JS -->
+      </tbody>
+    </table>
+
+    <div class="btn-row">
+      <button type="button" onclick="resetScores()">Reset All Scores</button>
+    </div>
+    <p class="note">
+      Scores are saved in this browser only (local storage). To share live on many phones,
+      you can keep this running on one main device and screen-share to a TV.
+    </p>
+  </section>
+
+  <!-- CURRENT STANDINGS & PRIZE SPLIT -->
+  <section>
+    <h2>Current Standings & Prize</h2>
+    <div id="summary" class="scoreboard-summary"></div>
+
+    <div id="prizeBox" class="prize-box">
+      <div class="prize-title">$100 Prize Distribution</div>
+      <div id="prizeContent">
+        Prize details will show here once scores are entered.
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAMS & UNDER-25 PLAYERS -->
+  <section>
+    <h2>Teams & Under-25 Players</h2>
+
+    <div class="team-card">
+      <h3>🟧 Team 1 – Jeremy (Captain)</h3>
+      <div><strong>Members:</strong> Jeremy (42), Madison (21), Peyton (26), Missy (56), Nicole (50), Eli (19), Millie (5 – bonus)</div>
+      <div style="margin-top:4px;"><strong>Under 25 on Team 1:</strong>
+        <span class="pill">Madison (21)</span>
+        <span class="pill">Eli (19)</span>
+        <span class="pill">Millie (5)</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <h3>🟦 Team 2 – Joan (Captain)</h3>
+      <div><strong>Members:</strong> Joan (42), Jacob (17), Mia (21), Danielle (50), Joe (84)</div>
+      <div style="margin-top:4px;"><strong>Under 25 on Team 2:</strong>
+        <span class="pill">Jacob (17)</span>
+        <span class="pill">Mia (21)</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <h3>🟩 Team 3 – Alexis (Captain)</h3>
+      <div><strong>Members:</strong> Alexis (30), Aaliyah (23), Mira (22), Rebecca (35), Jaicee (19)</div>
+      <div style="margin-top:4px;"><strong>Under 25 on Team 3:</strong>
+        <span class="pill">Aaliyah (23)</span>
+        <span class="pill">Mira (22)</span>
+        <span class="pill">Jaicee (19)</span>
+      </div>
+    </div>
+
+    <div class="team-card">
+      <h3>🟥 Team 4 – Alvin (Captain)</h3>
+      <div><strong>Members:</strong> Alvin (56), Lil Alvin (30), Geraldine (80), Missy (56)</div>
+      <div style="margin-top:4px;"><strong>Under 25 on Team 4:</strong> None</div>
+    </div>
+  </section>
+
+  <!-- MASTER NAME LIST -->
+  <section>
+    <h2>Master Name List</h2>
+    <p>All participants across teams and roles:</p>
+    <div>
+      <span class="pill">Aaliyah</span>
+      <span class="pill">Alexis</span>
+      <span class="pill">Alvin</span>
+      <span class="pill">Amelia</span>
+      <span class="pill">Danielle</span>
+      <span class="pill">Dolan</span>
+      <span class="pill">Eli</span>
+      <span class="pill">Geraldine</span>
+      <span class="pill">Jacob</span>
+      <span class="pill">Jaicee</span>
+      <span class="pill">Joan</span>
+      <span class="pill">Joe</span>
+      <span class="pill">Jeremy</span>
+      <span class="pill">Lil Alvin</span>
+      <span class="pill">Madison</span>
+      <span class="pill">Mia</span>
+      <span class="pill">Millie</span>
+      <span class="pill">Mira</span>
+      <span class="pill">Missy</span>
+      <span class="pill">Nicole</span>
+      <span class="pill">Peyton</span>
+      <span class="pill">Rebecca</span>
+    </div>
+  </section>
+</main>
+
+<script>
+  // --- Data model ---
+  const events = [
+    "Pictionary",
+    "Badminton",
+    "Balloon Pop",
+    "Darts",
+    "Karaoke",
+    "Talent Show"
+  ];
+
+  const teams = [
+    { id: "team1", name: "Team 1 – Jeremy" },
+    { id: "team2", name: "Team 2 – Joan" },
+    { id: "team3", name: "Team 3 – Alexis" },
+    { id: "team4", name: "Team 4 – Alvin" }
+  ];
+
+  // under-25 members by team
+  const under25ByTeam = {
+    team1: ["Madison (21)", "Eli (19)", "Millie (5)"],
+    team2: ["Jacob (17)", "Mia (21)"],
+    team3: ["Aaliyah (23)", "Mira (22)", "Jaicee (19)"],
+    team4: [] // none
+  };
+
+  const STORAGE_KEY = "thanksgivingScores_v1_modeC";
+
+  // --- Build score table ---
+  function buildTable() {
+    const tbody = document.getElementById("score-table-body");
+    tbody.innerHTML = "";
+
+    events.forEach(eventName => {
+      const tr = document.createElement("tr");
+
+      const tdEvent = document.createElement("td");
+      tdEvent.textContent = eventName;
+      tr.appendChild(tdEvent);
+
+      // team score inputs
+      teams.forEach(team => {
+        const td = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "number";
+        input.className = "score-input";
+        input.min = "0";
+        input.dataset.event = eventName;
+        input.dataset.team = team.id;
+        input.addEventListener("input", () => {
+          if (input.value === "") return saveScoresAndUpdate();
+          const val = parseInt(input.value, 10);
+          if (isNaN(val) || val < 0) {
+            input.value = "";
+          }
+          saveScoresAndUpdate();
+        });
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+
+      // quick scoring cell
+      const tdQuick = document.createElement("td");
+      const btnQuick = document.createElement("button");
+      btnQuick.type = "button";
+      btnQuick.className = "small";
+      btnQuick.textContent = "Auto 4–3–2–1";
+      btnQuick.addEventListener("click", () => autoAssignForEvent(eventName));
+      tdQuick.appendChild(btnQuick);
+      tr.appendChild(tdQuick);
+
+      tbody.appendChild(tr);
+    });
+
+    loadScores();
+    updateSummaryAndPrize();
+  }
+
+  // --- Scores helpers ---
+  function getScoresFromInputs() {
+    const inputs = document.querySelectorAll("input.score-input");
+    const scores = {};
+    inputs.forEach(input => {
+      const eventName = input.dataset.event;
+      const teamId = input.dataset.team;
+      const val = input.value === "" ? 0 : parseInt(input.value, 10) || 0;
+      if (!scores[eventName]) scores[eventName] = {};
+      scores[eventName][teamId] = val;
+    });
+    return scores;
+  }
+
+  function applyScoresToInputs(scores) {
+    const inputs = document.querySelectorAll("input.score-input");
+    inputs.forEach(input => {
+      const eventName = input.dataset.event;
+      const teamId = input.dataset.team;
+      if (scores[eventName] && typeof scores[eventName][teamId] !== "undefined") {
+        input.value = scores[eventName][teamId];
+      } else {
+        input.value = "";
+      }
+    });
+  }
+
+  function saveScoresAndUpdate() {
+    const scores = getScoresFromInputs();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    updateSummaryAndPrize();
+  }
+
+  function loadScores() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const scores = JSON.parse(raw);
+      applyScoresToInputs(scores);
+    } catch (e) {
+      console.warn("Could not parse saved scores", e);
+    }
+  }
+
+  // --- Auto 4–3–2–1 scoring for one event ---
+  function autoAssignForEvent(eventName) {
+    const scores = getScoresFromInputs();
+    const eventScores = scores[eventName] || {};
+
+    // Build an array of teams sorted by current numeric input (descending)
+    const sortedTeams = teams.slice().sort((a, b) => {
+      const va = eventScores[a.id] || 0;
+      const vb = eventScores[b.id] || 0;
+      return vb - va;
+    });
+
+    const pointsByRank = [4, 3, 2, 1];
+    if (!scores[eventName]) scores[eventName] = {};
+    sortedTeams.forEach((team, index) => {
+      scores[eventName][team.id] = pointsByRank[index];
+    });
+
+    applyScoresToInputs(scores);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    updateSummaryAndPrize();
+  }
+
+  function resetScores() {
+    if (!confirm("Reset all scores to 0?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    const inputs = document.querySelectorAll("input.score-input");
+    inputs.forEach(input => { input.value = ""; });
+    updateSummaryAndPrize();
+  }
+
+  // --- Standings + prize logic ---
+  function updateSummaryAndPrize() {
+    const scores = getScoresFromInputs();
+    const totals = {};
+    teams.forEach(team => {
+      totals[team.id] = 0;
+    });
+
+    Object.keys(scores).forEach(eventName => {
+      const eventScores = scores[eventName];
+      teams.forEach(team => {
+        if (eventScores && typeof eventScores[team.id] === "number") {
+          totals[team.id] += eventScores[team.id];
+        }
+      });
+    });
+
+    // Rankings
+    const ranked = teams
+      .map(team => ({ ...team, total: totals[team.id] || 0 }))
+      .sort((a, b) => b.total - a.total);
+
+    const summaryDiv = document.getElementById("summary");
+    summaryDiv.innerHTML = "";
+    ranked.forEach((team, index) => {
+      const card = document.createElement("div");
+      card.className = "team-card";
+
+      const rank = index + 1;
+      let rankText = rank + "th";
+      if (rank === 1) rankText = "1st 🥇";
+      if (rank === 2) rankText = "2nd 🥈";
+      if (rank === 3) rankText = "3rd 🥉";
+      if (rank === 4) rankText = "4th";
+
+      card.innerHTML = `
+        <h3>${team.name}</h3>
+        <div class="team-rank">Rank: ${rankText}</div>
+        <div>Total Points: <strong>${team.total}</strong></div>
+      `;
+      summaryDiv.appendChild(card);
+    });
+
+    // Prize calc
+    const prizeDiv = document.getElementById("prizeContent");
+    if (ranked.length === 0 || ranked[0].total === 0) {
+      prizeDiv.textContent = "Once at least one event has points, the $100 prize split will appear here.";
+      return;
+    }
+
+    const winningTeam = ranked[0];
+    const under25List = under25ByTeam[winningTeam.id] || [];
+    const prizeTotal = 100;
+    if (under25List.length === 0) {
+      prizeDiv.innerHTML = `
+        Winning Team: <strong>${winningTeam.name}</strong><br/>
+        <em>No under-25 players on this team. Please decide manually how to handle the $100 prize.</em>
+      `;
+    } else {
+      const perPerson = (prizeTotal / under25List.length).toFixed(2);
+      prizeDiv.innerHTML = `
+        Winning Team: <strong>${winningTeam.name}</strong><br/>
+        Under-25 recipients (${under25List.length}): ${under25List.join(", ")}<br/>
+        Each under-25 player receives: <strong>$${perPerson}</strong>
+      `;
+    }
+  }
+
+  // --- Mode toggle (judge vs audience) ---
+  function setMode(mode) {
+    const scoresSection = document.getElementById("scoresSection");
+    const inputs = document.querySelectorAll("input.score-input");
+    const audienceBtn = document.getElementById("audienceBtn");
+    const judgeBtn = document.getElementById("judgeBtn");
+
+    if (mode === "judge") {
+      scoresSection.classList.remove("readonly-overlay");
+      inputs.forEach(input => input.disabled = false);
+      judgeBtn.classList.add("active");
+      audienceBtn.classList.remove("active");
+    } else {
+      scoresSection.classList.add("readonly-overlay");
+      inputs.forEach(input => input.disabled = true);
+      audienceBtn.classList.add("active");
+      judgeBtn.classList.remove("active");
+    }
+  }
+
+  // --- Init ---
+  buildTable();
+  // default mode: audience
+  setMode("audience");
+</script>
+</body>
+</html>
